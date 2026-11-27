@@ -370,6 +370,10 @@ class ScaledFreeEnergy : public EosBase<ScaledFreeEnergy<T>> {
   SG_ADD_MODIFIER_METHODS(T, t_);
 
  private:
+   struct ScaleFactors {
+    Real scale;
+    Real inv_scale;
+  };
    template <typename Indexer_t>
   PORTABLE_FORCEINLINE_FUNCTION
   ScaleFactors GetScaleFactors(const Indexer_t &lambda) const {
