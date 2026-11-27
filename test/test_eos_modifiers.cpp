@@ -718,3 +718,76 @@ SCENARIO("ScaledEOS accepts a local density scaling ratio",
     }
   }
 }
+
+SCENARIO("ScaledFreeEnergy accepts a local density scaling ratio",
+         "[ScaledFreeEnergy][Modifiers][IdealGas]") {
+
+  GIVEN("An ideal gas with a constructor free energy scale") {
+    constexpr Real gm1 = 0.5;
+    constexpr Real Cv = 2.0;
+    constexpr Real constructor_scale = 2.0;
+
+    constexpr Real rho = 3.0;
+    constexpr Real temperature = 4.0;
+
+    ScaledFreeEnergy<IdealGas> eos(IdealGas(gm1, Cv), constructor_scale);
+
+    using FreeEnergyScalingRatio =
+        singularity::IndexableTypes::FreeEnergyScalingRatio;
+    using Lambda =
+        singularity::IndexerUtils::VariadicIndexer<FreeEnergyScalingRatio>;
+
+    Lambda lambda{};
+
+    WHEN("The EOS is evaluated without a local ratio") {
+      THEN("The constructor ratio is used") {
+        const Real energy =
+            eos.InternalEnergyFromDensityTemperature(rho, temperature);
+        const Real pressure =
+            eos.PressureFromDensityTemperature(rho, temperature);
+
+        REQUIRE(isClose(energy, constructor_scale * Cv * temperature));
+        REQUIRE(isClose(pressure,
+                        constructor_scale * gm1 * rho * Cv * temperature));
+      }
+    }
+
+    WHEN("The EOS is evaluated with local ratios") {
+      THEN("Each local ratio overrides the constructor ratio") {
+        for (const Real local_scale : {0.5, 3.0}) {
+          lambda[FreeEnergyScalingRatio{}] = local_scale;
+
+          const Real energy =
+              eos.InternalEnergyFromDensityTemperature(rho, temperature, lambda);
+          const Real pressure =
+              eos.PressureFromDensityTemperature(rho, temperature, lambda);
+          const Real recovered_temperature =
+              eos.TemperatureFromDensityInternalEnergy(rho, energy, lambda);
+          const Real specific_heat =
+              eos.SpecificHeatFromDensityTemperature(rho, temperature, lambda);
+
+          REQUIRE(isClose(energy, local_scale * Cv * temperature));
+          REQUIRE(isClose(pressure,
+                          local_scale * gm1 * rho * Cv * temperature));
+          REQUIRE(isClose(recovered_temperature, temperature));
+          REQUIRE(isClose(specific_heat, local_scale * Cv));
+        }
+      }
+    }
+
+    WHEN("A named indexer does not contain a density scaling ratio") {
+      THEN("The constructor ratio is still used") {
+        using OtherLambda = singularity::IndexerUtils::VariadicIndexer<
+            singularity::IndexableTypes::LogTemperature>;
+
+        OtherLambda other_lambda{};
+
+        const Real energy =
+            eos.InternalEnergyFromDensityTemperature(
+                rho, temperature, other_lambda);
+
+        REQUIRE(isClose(energy, constructor_scale * Cv * temperature));
+      }
+    }
+  }
+}
