@@ -346,7 +346,7 @@ struct ElectronFraction {};
 struct RootStatus {};
 struct TableStatus {};
 struct DensityScalingRatio {};
-//struct FreeEnergyScalingRatio{};
+struct FreeEnergyScalingRatio {};
 struct MassFractions {
   std::size_t n;
   PORTABLE_FORCEINLINE_FUNCTION
