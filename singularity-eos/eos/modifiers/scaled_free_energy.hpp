@@ -88,7 +88,8 @@ class ScaledFreeEnergy : public EosBase<ScaledFreeEnergy<T>> {
       const Real rho, const Real temperature, Indexer_t &&lambda = nullptr) const {
     const auto factors = GetScaleFactors(lambda);
     const auto local_scale = factors.scale;
-    return local_scale * t_.InternalEnergyFromDensityTemperature(rho, temperature, lambda);
+    return local_scale *
+           t_.InternalEnergyFromDensityTemperature(rho, temperature, lambda);
   }
 
   template <typename Indexer_t = Real *>
@@ -205,8 +206,8 @@ class ScaledFreeEnergy : public EosBase<ScaledFreeEnergy<T>> {
     const auto factors = GetScaleFactors(lambda);
     const auto local_scale = factors.scale;
     const auto local_inv_scale = factors.inv_scale;
-    t_.PTDerivativesFromPreferred(rho, local_inv_scale * sie, local_inv_scale * press, temp,
-                                  lambda, dedP_T, drdP_T, dedT_P, drdT_P);
+    t_.PTDerivativesFromPreferred(rho, local_inv_scale * sie, local_inv_scale * press,
+                                  temp, lambda, dedP_T, drdP_T, dedT_P, drdT_P);
     // de_new/dP_new at fixed T is unchanged. Density derivatives with
     // respect to pressure scale inversely, while energy derivatives with
     // respect to temperature scale with the scale.
@@ -251,13 +252,11 @@ class ScaledFreeEnergy : public EosBase<ScaledFreeEnergy<T>> {
   // Vector implementations
   SG_MODIFIER_FORWARD_2IN_1OUT(TemperatureFromDensityInternalEnergy,
                                transform.y.apply(inv_scale_);)
-  SG_MODIFIER_FORWARD_2IN_1OUT(PressureFromDensityTemperature,
-                               transform.f.apply(scale_);)
+  SG_MODIFIER_FORWARD_2IN_1OUT(PressureFromDensityTemperature, transform.f.apply(scale_);)
   SG_MODIFIER_FORWARD_2IN_1OUT(PressureFromDensityInternalEnergy,
                                transform.y.apply(inv_scale_);
                                transform.f.apply(scale_);)
-  SG_MODIFIER_FORWARD_1IN_1OUT(MinInternalEnergyFromDensity,
-                               transform.f.apply(scale_);)
+  SG_MODIFIER_FORWARD_1IN_1OUT(MinInternalEnergyFromDensity, transform.f.apply(scale_);)
   SG_MODIFIER_FORWARD_2IN_1OUT(SpecificHeatFromDensityTemperature,
                                transform.f.apply(scale_);)
   SG_MODIFIER_FORWARD_2IN_1OUT(SpecificHeatFromDensityInternalEnergy,
@@ -274,8 +273,7 @@ class ScaledFreeEnergy : public EosBase<ScaledFreeEnergy<T>> {
                                transform.y.apply(inv_scale_);)
   SG_MODIFIER_FORWARD_2IN_1OUT(InternalEnergyFromDensityTemperature,
                                transform.f.apply(scale_);)
-  SG_MODIFIER_FORWARD_2IN_1OUT(EntropyFromDensityTemperature,
-                               transform.f.apply(scale_);)
+  SG_MODIFIER_FORWARD_2IN_1OUT(EntropyFromDensityTemperature, transform.f.apply(scale_);)
   SG_MODIFIER_FORWARD_2IN_1OUT(EntropyFromDensityInternalEnergy,
                                transform.y.apply(inv_scale_);
                                transform.f.apply(scale_);)
@@ -370,26 +368,25 @@ class ScaledFreeEnergy : public EosBase<ScaledFreeEnergy<T>> {
   SG_ADD_MODIFIER_METHODS(T, t_);
 
  private:
-   struct ScaleFactors {
+  struct ScaleFactors {
     Real scale;
     Real inv_scale;
   };
-   template <typename Indexer_t>
-  PORTABLE_FORCEINLINE_FUNCTION
-  ScaleFactors GetScaleFactors(const Indexer_t &lambda) const {
+  template <typename Indexer_t>
+  PORTABLE_FORCEINLINE_FUNCTION ScaleFactors
+  GetScaleFactors(const Indexer_t &lambda) const {
     Real local_scale = scale_;
 
     // Checks for the named index and apply it if it exists.
-    if (singularity::IndexerUtils::SafeGet<IndexableTypes::FreeEnergyScalingRatio>(lambda, local_scale)) {
-      PORTABLE_ALWAYS_REQUIRE(
-          local_scale > 0.0,
-          "Local density scaling ratio must be positive.");
+    if (singularity::IndexerUtils::SafeGet<IndexableTypes::FreeEnergyScalingRatio>(
+            lambda, local_scale)) {
+      PORTABLE_ALWAYS_REQUIRE(local_scale > 0.0,
+                              "Local density scaling ratio must be positive.");
 
       const Real local_inv_scale = 1.0 / local_scale;
 
-      PORTABLE_ALWAYS_REQUIRE(
-          local_inv_scale > 0.0,
-          "Inverse local density scaling ratio must be positive.");
+      PORTABLE_ALWAYS_REQUIRE(local_inv_scale > 0.0,
+                              "Inverse local density scaling ratio must be positive.");
 
       return {local_scale, local_inv_scale};
     }

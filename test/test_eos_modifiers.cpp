@@ -659,23 +659,18 @@ SCENARIO("ScaledEOS accepts a local density scaling ratio",
 
     ScaledEOS<IdealGas> eos(IdealGas(gm1, Cv), constructor_scale);
 
-    using DensityScalingRatio =
-        singularity::IndexableTypes::DensityScalingRatio;
-    using Lambda =
-        singularity::IndexerUtils::VariadicIndexer<DensityScalingRatio>;
+    using DensityScalingRatio = singularity::IndexableTypes::DensityScalingRatio;
+    using Lambda = singularity::IndexerUtils::VariadicIndexer<DensityScalingRatio>;
 
     Lambda lambda{};
 
     WHEN("The EOS is evaluated without a local ratio") {
       THEN("The constructor ratio is used") {
-        const Real energy =
-            eos.InternalEnergyFromDensityTemperature(rho, temperature);
-        const Real pressure =
-            eos.PressureFromDensityTemperature(rho, temperature);
+        const Real energy = eos.InternalEnergyFromDensityTemperature(rho, temperature);
+        const Real pressure = eos.PressureFromDensityTemperature(rho, temperature);
 
         REQUIRE(isClose(energy, constructor_scale * Cv * temperature));
-        REQUIRE(isClose(pressure,
-                        constructor_scale * gm1 * rho * Cv * temperature));
+        REQUIRE(isClose(pressure, constructor_scale * gm1 * rho * Cv * temperature));
       }
     }
 
@@ -694,8 +689,7 @@ SCENARIO("ScaledEOS accepts a local density scaling ratio",
               eos.SpecificHeatFromDensityTemperature(rho, temperature, lambda);
 
           REQUIRE(isClose(energy, local_scale * Cv * temperature));
-          REQUIRE(isClose(pressure,
-                          local_scale * gm1 * rho * Cv * temperature));
+          REQUIRE(isClose(pressure, local_scale * gm1 * rho * Cv * temperature));
           REQUIRE(isClose(recovered_temperature, temperature));
           REQUIRE(isClose(specific_heat, local_scale * Cv));
         }
@@ -710,8 +704,7 @@ SCENARIO("ScaledEOS accepts a local density scaling ratio",
         OtherLambda other_lambda{};
 
         const Real energy =
-            eos.InternalEnergyFromDensityTemperature(
-                rho, temperature, other_lambda);
+            eos.InternalEnergyFromDensityTemperature(rho, temperature, other_lambda);
 
         REQUIRE(isClose(energy, constructor_scale * Cv * temperature));
       }
@@ -732,23 +725,18 @@ SCENARIO("ScaledFreeEnergy accepts a local density scaling ratio",
 
     ScaledFreeEnergy<IdealGas> eos(IdealGas(gm1, Cv), constructor_scale);
 
-    using FreeEnergyScalingRatio =
-        singularity::IndexableTypes::FreeEnergyScalingRatio;
-    using Lambda =
-        singularity::IndexerUtils::VariadicIndexer<FreeEnergyScalingRatio>;
+    using FreeEnergyScalingRatio = singularity::IndexableTypes::FreeEnergyScalingRatio;
+    using Lambda = singularity::IndexerUtils::VariadicIndexer<FreeEnergyScalingRatio>;
 
     Lambda lambda{};
 
     WHEN("The EOS is evaluated without a local ratio") {
       THEN("The constructor ratio is used") {
-        const Real energy =
-            eos.InternalEnergyFromDensityTemperature(rho, temperature);
-        const Real pressure =
-            eos.PressureFromDensityTemperature(rho, temperature);
+        const Real energy = eos.InternalEnergyFromDensityTemperature(rho, temperature);
+        const Real pressure = eos.PressureFromDensityTemperature(rho, temperature);
 
         REQUIRE(isClose(energy, constructor_scale * Cv * temperature));
-        REQUIRE(isClose(pressure,
-                        constructor_scale * gm1 * rho * Cv * temperature));
+        REQUIRE(isClose(pressure, constructor_scale * gm1 * rho * Cv * temperature));
       }
     }
 
@@ -767,8 +755,7 @@ SCENARIO("ScaledFreeEnergy accepts a local density scaling ratio",
               eos.SpecificHeatFromDensityTemperature(rho, temperature, lambda);
 
           REQUIRE(isClose(energy, local_scale * Cv * temperature));
-          REQUIRE(isClose(pressure,
-                          local_scale * gm1 * rho * Cv * temperature));
+          REQUIRE(isClose(pressure, local_scale * gm1 * rho * Cv * temperature));
           REQUIRE(isClose(recovered_temperature, temperature));
           REQUIRE(isClose(specific_heat, local_scale * Cv));
         }
@@ -783,8 +770,7 @@ SCENARIO("ScaledFreeEnergy accepts a local density scaling ratio",
         OtherLambda other_lambda{};
 
         const Real energy =
-            eos.InternalEnergyFromDensityTemperature(
-                rho, temperature, other_lambda);
+            eos.InternalEnergyFromDensityTemperature(rho, temperature, other_lambda);
 
         REQUIRE(isClose(energy, constructor_scale * Cv * temperature));
       }

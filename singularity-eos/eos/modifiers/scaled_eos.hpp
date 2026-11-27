@@ -30,8 +30,8 @@
 #include <singularity-eos/base/constants.hpp>
 #include <singularity-eos/base/eos_error.hpp>
 #include <singularity-eos/eos/eos_base.hpp>
-#include <singularity-utils/indexable_types.hpp>
 #include <singularity-eos/eos/modifiers/modifier_vector_macros.hpp>
+#include <singularity-utils/indexable_types.hpp>
 
 namespace singularity {
 
@@ -78,16 +78,16 @@ class ScaledEOS : public EosBase<ScaledEOS<T>> {
     const auto factors = GetScaleFactors(lambda);
     const auto local_scale = factors.scale;
     const auto local_inv_scale = factors.inv_scale;
-    return t_.TemperatureFromDensityInternalEnergy(local_scale * rho, local_inv_scale * sie,
-                                                   lambda);
+    return t_.TemperatureFromDensityInternalEnergy(local_scale * rho,
+                                                   local_inv_scale * sie, lambda);
   }
   template <typename Indexer_t = Real *>
   PORTABLE_FUNCTION Real InternalEnergyFromDensityTemperature(
       const Real rho, const Real temperature, Indexer_t &&lambda = nullptr) const {
-      const auto factors = GetScaleFactors(lambda);
-      const auto local_scale = factors.scale;
-        Real energy =
-        t_.InternalEnergyFromDensityTemperature(local_scale* rho, temperature, lambda);
+    const auto factors = GetScaleFactors(lambda);
+    const auto local_scale = factors.scale;
+    Real energy =
+        t_.InternalEnergyFromDensityTemperature(local_scale * rho, temperature, lambda);
     return local_scale * energy;
   }
   template <typename Indexer_t = Real *>
@@ -96,7 +96,8 @@ class ScaledEOS : public EosBase<ScaledEOS<T>> {
     const auto factors = GetScaleFactors(lambda);
     const auto local_scale = factors.scale;
     const auto local_inv_scale = factors.inv_scale;
-    return t_.PressureFromDensityInternalEnergy(local_scale * rho, local_inv_scale * sie, lambda);
+    return t_.PressureFromDensityInternalEnergy(local_scale * rho, local_inv_scale * sie,
+                                                lambda);
   }
   template <typename Indexer_t = Real *>
   PORTABLE_FUNCTION Real
@@ -108,82 +109,84 @@ class ScaledEOS : public EosBase<ScaledEOS<T>> {
   template <typename Indexer_t = Real *>
   PORTABLE_FUNCTION Real EntropyFromDensityInternalEnergy(
       const Real rho, const Real sie, Indexer_t &&lambda = nullptr) const {
-      const auto factors = GetScaleFactors(lambda);
-      const auto local_scale = factors.scale;
-      const auto local_inv_scale = factors.inv_scale;
-    return local_scale *
-           t_.EntropyFromDensityInternalEnergy(local_scale * rho, local_inv_scale * sie, lambda);
+    const auto factors = GetScaleFactors(lambda);
+    const auto local_scale = factors.scale;
+    const auto local_inv_scale = factors.inv_scale;
+    return local_scale * t_.EntropyFromDensityInternalEnergy(
+                             local_scale * rho, local_inv_scale * sie, lambda);
   }
   template <typename Indexer_t = Real *>
   PORTABLE_FUNCTION Real SpecificHeatFromDensityInternalEnergy(
       const Real rho, const Real sie, Indexer_t &&lambda = nullptr) const {
-      const auto factors = GetScaleFactors(lambda);
-      const auto local_scale = factors.scale;
-      const auto local_inv_scale = factors.inv_scale;
-    return local_scale * t_.SpecificHeatFromDensityInternalEnergy(local_scale * rho,
-                                                             local_inv_scale * sie, lambda);
+    const auto factors = GetScaleFactors(lambda);
+    const auto local_scale = factors.scale;
+    const auto local_inv_scale = factors.inv_scale;
+    return local_scale * t_.SpecificHeatFromDensityInternalEnergy(
+                             local_scale * rho, local_inv_scale * sie, lambda);
   }
   template <typename Indexer_t = Real *>
   PORTABLE_FUNCTION Real BulkModulusFromDensityInternalEnergy(
       const Real rho, const Real sie, Indexer_t &&lambda = nullptr) const {
-      const auto factors = GetScaleFactors(lambda);
-      const auto local_scale = factors.scale;
-      const auto local_inv_scale = factors.inv_scale;
-    return t_.BulkModulusFromDensityInternalEnergy(local_scale * rho, local_inv_scale * sie,
-                                                   lambda);
+    const auto factors = GetScaleFactors(lambda);
+    const auto local_scale = factors.scale;
+    const auto local_inv_scale = factors.inv_scale;
+    return t_.BulkModulusFromDensityInternalEnergy(local_scale * rho,
+                                                   local_inv_scale * sie, lambda);
   }
   template <typename Indexer_t = Real *>
   PORTABLE_FUNCTION Real GruneisenParamFromDensityInternalEnergy(
       const Real rho, const Real sie, Indexer_t &&lambda = nullptr) const {
-      const auto factors = GetScaleFactors(lambda);
-      const auto local_scale = factors.scale;
-      const auto local_inv_scale = factors.inv_scale;
-    return t_.GruneisenParamFromDensityInternalEnergy(local_scale * rho, local_inv_scale * sie,
-                                                      lambda);
+    const auto factors = GetScaleFactors(lambda);
+    const auto local_scale = factors.scale;
+    const auto local_inv_scale = factors.inv_scale;
+    return t_.GruneisenParamFromDensityInternalEnergy(local_scale * rho,
+                                                      local_inv_scale * sie, lambda);
   }
   template <typename Indexer_t = Real *>
   PORTABLE_FUNCTION Real PressureFromDensityTemperature(
       const Real rho, const Real temperature, Indexer_t &&lambda = nullptr) const {
-      const auto factors = GetScaleFactors(lambda);
-      const auto local_scale = factors.scale;
+    const auto factors = GetScaleFactors(lambda);
+    const auto local_scale = factors.scale;
     return t_.PressureFromDensityTemperature(local_scale * rho, temperature, lambda);
   }
   template <typename Indexer_t = Real *>
   PORTABLE_FUNCTION Real EntropyFromDensityTemperature(
       const Real rho, const Real temperature, Indexer_t &&lambda = nullptr) const {
-      const auto factors = GetScaleFactors(lambda);
-      const auto local_scale = factors.scale;
-    return local_scale * t_.EntropyFromDensityTemperature(local_scale * rho, temperature, lambda);
+    const auto factors = GetScaleFactors(lambda);
+    const auto local_scale = factors.scale;
+    return local_scale *
+           t_.EntropyFromDensityTemperature(local_scale * rho, temperature, lambda);
   }
   template <typename Indexer_t = Real *>
   PORTABLE_FUNCTION Real SpecificHeatFromDensityTemperature(
       const Real rho, const Real temperature, Indexer_t &&lambda = nullptr) const {
-      const auto factors = GetScaleFactors(lambda);
-      const auto local_scale = factors.scale;
+    const auto factors = GetScaleFactors(lambda);
+    const auto local_scale = factors.scale;
     return local_scale *
            t_.SpecificHeatFromDensityTemperature(local_scale * rho, temperature, lambda);
   }
   template <typename Indexer_t = Real *>
   PORTABLE_FUNCTION Real BulkModulusFromDensityTemperature(
       const Real rho, const Real temperature, Indexer_t &&lambda = nullptr) const {
-      const auto factors = GetScaleFactors(lambda);
-      const auto local_scale = factors.scale;
+    const auto factors = GetScaleFactors(lambda);
+    const auto local_scale = factors.scale;
     return t_.BulkModulusFromDensityTemperature(local_scale * rho, temperature, lambda);
   }
   template <typename Indexer_t = Real *>
   PORTABLE_FUNCTION Real GruneisenParamFromDensityTemperature(
       const Real rho, const Real temperature, Indexer_t &&lambda = nullptr) const {
-      const auto factors = GetScaleFactors(lambda);
-      const auto local_scale = factors.scale;
-    return t_.GruneisenParamFromDensityTemperature(local_scale * rho, temperature, lambda);
+    const auto factors = GetScaleFactors(lambda);
+    const auto local_scale = factors.scale;
+    return t_.GruneisenParamFromDensityTemperature(local_scale * rho, temperature,
+                                                   lambda);
   }
   template <typename Indexer_t = Real *>
   PORTABLE_FUNCTION void
   InternalEnergyFromDensityPressure(const Real rho, const Real P, Real &sie,
                                     Indexer_t &&lambda = nullptr) const {
-      const auto factors = GetScaleFactors(lambda);
-      const auto local_scale = factors.scale;
-      const auto local_inv_scale = factors.inv_scale;
+    const auto factors = GetScaleFactors(lambda);
+    const auto local_scale = factors.scale;
+    const auto local_inv_scale = factors.inv_scale;
     sie *= local_inv_scale;
     t_.InternalEnergyFromDensityPressure(local_scale * rho, P, sie, lambda);
     sie *= local_scale;
@@ -194,11 +197,11 @@ class ScaledEOS : public EosBase<ScaledEOS<T>> {
   PTDerivativesFromPreferred(const Real rho, const Real sie, const Real P,
                              const Real temp, Lambda_t &&lambda, Real &dedP_T,
                              Real &drdP_T, Real &dedT_P, Real &drdT_P) const {
-      const auto factors = GetScaleFactors(lambda);
-      const auto local_scale = factors.scale;
-      const auto local_inv_scale = factors.inv_scale;
-    t_.PTDerivativesFromPreferred(local_scale * rho, local_inv_scale * sie, P, temp, lambda, dedP_T,
-                                  drdP_T, dedT_P, drdT_P);
+    const auto factors = GetScaleFactors(lambda);
+    const auto local_scale = factors.scale;
+    const auto local_inv_scale = factors.inv_scale;
+    t_.PTDerivativesFromPreferred(local_scale * rho, local_inv_scale * sie, P, temp,
+                                  lambda, dedP_T, drdP_T, dedT_P, drdT_P);
     dedP_T *= local_scale;
     drdP_T *= local_inv_scale;
     dedT_P *= local_scale;
@@ -209,9 +212,9 @@ class ScaledEOS : public EosBase<ScaledEOS<T>> {
   PORTABLE_FUNCTION void FillEos(Real &rho, Real &temp, Real &energy, Real &press,
                                  Real &cv, Real &bmod, const unsigned long output,
                                  Indexer_t &&lambda = nullptr) const {
-      const auto factors = GetScaleFactors(lambda);
-      const auto local_scale = factors.scale;
-      const auto local_inv_scale = factors.inv_scale;
+    const auto factors = GetScaleFactors(lambda);
+    const auto local_scale = factors.scale;
+    const auto local_inv_scale = factors.inv_scale;
     Real srho = (output & thermalqs::density) ? 0 : local_scale * rho;
     Real senergy =
         (output & thermalqs::specific_internal_energy) ? 0 : local_inv_scale * energy;
@@ -227,9 +230,9 @@ class ScaledEOS : public EosBase<ScaledEOS<T>> {
                                                 Real &press, Real &cv, Real &bmod,
                                                 Real &dpde, Real &dvdt,
                                                 Indexer_t &&lambda = nullptr) const {
-      const auto factors = GetScaleFactors(lambda);
-      const auto local_scale = factors.scale;
-      const auto local_inv_scale = factors.inv_scale;
+    const auto factors = GetScaleFactors(lambda);
+    const auto local_scale = factors.scale;
+    const auto local_inv_scale = factors.inv_scale;
     t_.ValuesAtReferenceState(rho, temp, sie, press, cv, bmod, dpde, dvdt, lambda);
     rho *= local_inv_scale;
     sie *= local_scale;
@@ -297,9 +300,9 @@ class ScaledEOS : public EosBase<ScaledEOS<T>> {
   PORTABLE_FUNCTION void
   DensityEnergyFromPressureTemperature(const Real press, const Real temp,
                                        Indexer_t &&lambda, Real &rho, Real &sie) const {
-      const auto factors = GetScaleFactors(lambda);
-      const auto local_scale = factors.scale;
-      const auto local_inv_scale = factors.inv_scale;
+    const auto factors = GetScaleFactors(lambda);
+    const auto local_scale = factors.scale;
+    const auto local_inv_scale = factors.inv_scale;
     t_.DensityEnergyFromPressureTemperature(press, temp, lambda, rho, sie);
     rho = rho * local_inv_scale;
     sie = sie * local_scale;
@@ -341,19 +344,20 @@ class ScaledEOS : public EosBase<ScaledEOS<T>> {
   PORTABLE_INLINE_FUNCTION Real MeanAtomicMassFromDensityTemperature(
       const Real rho, const Real temperature,
       Indexer_t &&lambda = static_cast<Real *>(nullptr)) const {
-      const auto factors = GetScaleFactors(lambda);
-      const auto local_scale = factors.scale;
-      const auto local_inv_scale = factors.inv_scale;
-    return local_inv_scale *
-           t_.MeanAtomicMassFromDensityTemperature(local_scale * rho, temperature, lambda);
+    const auto factors = GetScaleFactors(lambda);
+    const auto local_scale = factors.scale;
+    const auto local_inv_scale = factors.inv_scale;
+    return local_inv_scale * t_.MeanAtomicMassFromDensityTemperature(local_scale * rho,
+                                                                     temperature, lambda);
   }
   template <typename Indexer_t = Real *>
   PORTABLE_INLINE_FUNCTION Real MeanAtomicNumberFromDensityTemperature(
       const Real rho, const Real temperature,
       Indexer_t &&lambda = static_cast<Real *>(nullptr)) const {
-      const auto factors = GetScaleFactors(lambda);
-      const auto local_scale = factors.scale;
-    return t_.MeanAtomicNumberFromDensityTemperature(local_scale * rho, temperature, lambda);
+    const auto factors = GetScaleFactors(lambda);
+    const auto local_scale = factors.scale;
+    return t_.MeanAtomicNumberFromDensityTemperature(local_scale * rho, temperature,
+                                                     lambda);
   }
 
   SG_ADD_MODIFIER_METHODS(T, t_);
@@ -365,21 +369,20 @@ class ScaledEOS : public EosBase<ScaledEOS<T>> {
   };
 
   template <typename Indexer_t>
-  PORTABLE_FORCEINLINE_FUNCTION
-  ScaleFactors GetScaleFactors(const Indexer_t &lambda) const {
+  PORTABLE_FORCEINLINE_FUNCTION ScaleFactors
+  GetScaleFactors(const Indexer_t &lambda) const {
     Real local_scale = scale_;
 
     // Checks for the named index and apply it if it exists.
-    if (singularity::IndexerUtils::SafeGet<IndexableTypes::DensityScalingRatio>(lambda, local_scale)) {
-      PORTABLE_ALWAYS_REQUIRE(
-          local_scale > 0.0,
-          "Local density scaling ratio must be positive.");
+    if (singularity::IndexerUtils::SafeGet<IndexableTypes::DensityScalingRatio>(
+            lambda, local_scale)) {
+      PORTABLE_ALWAYS_REQUIRE(local_scale > 0.0,
+                              "Local density scaling ratio must be positive.");
 
       const Real local_inv_scale = 1.0 / local_scale;
 
-      PORTABLE_ALWAYS_REQUIRE(
-          local_inv_scale > 0.0,
-          "Inverse local density scaling ratio must be positive.");
+      PORTABLE_ALWAYS_REQUIRE(local_inv_scale > 0.0,
+                              "Inverse local density scaling ratio must be positive.");
 
       return {local_scale, local_inv_scale};
     }
