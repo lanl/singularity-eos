@@ -332,9 +332,29 @@ modified one; see :ref:`custom-variant-modifiers`.
 
 Local Scaling Ratios
 ^^^^^^^^^^^^^^^^^^^^
-Like ``ScaledEOS``, ``ScaledFreeEnergy`` supports a local scaling ratio.  
-The indexable type for ``ScaledFreeEnergy`` is ``IndexableTypes::FreeEnergyScalingRatio``
-See :ref:`local_scaling_ratios`
+
+Like ``ScaledEOS``, ``ScaledFreeEnergy`` supports a local scaling
+factor supplied through the ``lambda`` argument. Its named index is
+``IndexableTypes::FreeEnergyScalingRatio``:
+
+.. code-block:: cpp
+
+  using Lambda = IndexerUtils::VariadicIndexer<
+      IndexableTypes::FreeEnergyScalingRatio>;
+
+  Lambda lambda{};
+  lambda[IndexableTypes::FreeEnergyScalingRatio{}] = 0.5;
+
+  const Real pressure =
+      my_eos.PressureFromDensityTemperature(rho, temperature, lambda);
+
+The local factor replaces the amplitude supplied to the constructor for
+that evaluation. It must be strictly positive and is held fixed when
+thermodynamic derivatives are evaluated.
+
+For the general behavior of local scaling, including fallback to the
+constructor value and the current vector API limitation, see
+:ref:`local_scaling_ratios`.
 
 The Relativistic EOS
 ---------------------
