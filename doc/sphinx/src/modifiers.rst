@@ -88,8 +88,8 @@ as
 
 where :math:`F` is the Helmholtz free energy. For a given scaling such that
 :math:`\rho_\mathrm{eos} = s\rho_\mathrm{in}`, the volume obeys the inverse
-scaling. Since the scaling ratio is constant, it can be substituted into the
-above expression so that
+scaling. Holding the scaling ratio fixed while taking the thermodynamic 
+derivative allows it to be substituted into the above expression so that
 
 .. math::
 
@@ -134,6 +134,72 @@ physically meaningful: it would invert the sign of energy and entropy,
 and would turn every minimum bound reported by the bounds introspection
 API into a maximum. ``CheckParams`` enforces this.
 
+.. _local_scaling_ratios:
+Local Scaling Ratios
+^^^^^^^^^^^^^^^^^^^^
+
+The scaling ratio supplied to the ``ScaledEOS`` constructor is used by
+default. Scalar EOS evaluations may override it by providing a local ratio
+through the ``lambda`` argument using the named index
+``IndexableTypes::DensityScalingRatio``.
+
+For example:
+
+.. code-block:: cpp
+
+  #include <singularity-utils/indexable_types.hpp>
+  #include <singularity-eos/eos/eos.hpp>
+
+  using namespace singularity;
+
+  using Lambda = IndexerUtils::VariadicIndexer<
+      IndexableTypes::DensityScalingRatio>;
+
+  const Real constructor_scale = 2.0;
+  ScaledEOS<IdealGas> eos(IdealGas(gm1, Cv), constructor_scale);
+
+  Lambda lambda{};
+  lambda[IndexableTypes::DensityScalingRatio{}] = 0.5;
+
+  // Uses the local scaling ratio of 0.5.
+  const Real P_local =
+      eos.PressureFromDensityTemperature(rho, temperature, lambda);
+
+  // Uses the constructor scaling ratio of 2.0.
+  const Real P_default =
+      eos.PressureFromDensityTemperature(rho, temperature);
+
+The local ratio replaces the constructor ratio for that evaluation; it is
+not multiplied by the constructor ratio. Changing the value in ``lambda``
+allows the same EOS object to be evaluated with different scaling ratios
+at different material points or times.
+
+If ``lambda`` is omitted, or if a named indexer does not provide
+``DensityScalingRatio``, the constructor ratio is used. A plain numeric
+``Real*`` lambda does not provide a local scaling ratio: its entries remain
+available to the underlying EOS for its own lambda parameters or scratch
+values.
+
+The local scaling ratio must be strictly positive. The ratio is treated as
+fixed when evaluating thermodynamic derivatives. In particular, if an
+application defines the ratio as a function of density or energy, the EOS
+derivatives do not include derivatives of that function.
+
+.. note::
+
+   Methods that do not accept a ``lambda`` argument use the constructor
+   ratio. This includes bounds and other convenience methods such as
+   ``MinimumDensity()``, ``MaximumDensity()``, and ``MeanAtomicMass()``.
+   Bounds returned by those methods therefore need not describe a material
+   point evaluated with a different local ratio.
+
+.. warning::
+
+   Local scaling ratios are currently supported by scalar evaluations.
+   The optimized vector forwarding path uses the constructor ratio and does
+   not apply a per-point ``DensityScalingRatio``. Applications requiring
+   local scaling should use scalar EOS calls for each point, for example
+   inside their own Kokkos parallel loop.
 
 The Free-Energy Amplitude Scaling EOS
 -------------------------------------
@@ -264,6 +330,11 @@ gas in the recommended order is then
 Remember that the intermediate types are required as well as the fully
 modified one; see :ref:`custom-variant-modifiers`.
 
+Local Scaling Ratios
+^^^^^^^^^^^^^^^^^^^^
+Like ``ScaledEOS``, ``ScaledFreeEnergy`` supports a local scaling ratio.  
+The indexable type for ``ScaledFreeEnergy`` is ``IndexableTypes::FreeEnergyScalingRatio``
+See :ref:`local_scaling_ratios`
 
 The Relativistic EOS
 ---------------------
