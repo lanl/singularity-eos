@@ -209,8 +209,17 @@ char *StrCat(char *destination, const char *source) {
                 std::enable_if_t<!variadic_utils::has_int_index_v<Space>>>               \
   inline void NAME(const Space &s, const Real *IN1, const Real *IN2, Real *OUT,          \
                    Real * /*scratch*/, const int num, LambdaIndexer &&lambdas,           \
-                   Transform && = Transform()) const {                                   \
-    NAME(s, IN1, IN2, OUT, num, std::forward<LambdaIndexer>(lambdas));                   \
+                   Transform &&transform = Transform()) const {                          \
+    static auto const name = SG_MEMBER_FUNC_NAME();                                      \
+    static auto const cname = name.c_str();                                              \
+    const CRTP &copy = *(static_cast<CRTP const *>(this));                               \
+    const Real x = transform.x.get();                                                    \
+    const Real y = transform.y.get();                                                    \
+    const Real f = transform.f.get();                                                    \
+    portableFor(                                                                         \
+        cname, s, 0, num, PORTABLE_LAMBDA(const int i) {                                 \
+          OUT[i] = f * copy.NAME(x * IN1[i], y * IN2[i], lambdas[i]);                   \
+        });                                                                              \
   }                                                                                      \
   template <typename RealIndexer, typename ConstRealIndexer, typename LambdaIndexer,     \
             typename EnableIfIndexed =                                                   \
@@ -233,11 +242,12 @@ char *StrCat(char *destination, const char *source) {
          std::forward<LambdaIndexer>(lambdas));                                          \
   }                                                                                      \
   template <typename LambdaIndexer>                                                      \
-  inline void NAME(const Real *IN1, const Real *IN2, Real *OUT, Real * /*scratch*/,      \
-                   const int num, LambdaIndexer &&lambdas, Transform && = Transform())   \
-      const {                                                                            \
-    NAME(PortsOfCall::Exec::Device(), IN1, IN2, OUT, num,                                \
-         std::forward<LambdaIndexer>(lambdas));                                          \
+  inline void NAME(const Real *IN1, const Real *IN2, Real *OUT, Real *scratch,           \
+                   const int num, LambdaIndexer &&lambdas,                               \
+                   Transform &&transform = Transform()) const {                          \
+    NAME(PortsOfCall::Exec::Device(), IN1, IN2, OUT, scratch, num,                       \
+         std::forward<LambdaIndexer>(lambdas),                                            \
+         std::forward<Transform>(transform));                                            \
   }
 // This one does both BlahFromDensityTemperature and
 // BlahFromDensityInternalEnergy at once. Not always useful. But
@@ -464,16 +474,28 @@ class EosBase {
                                  std::forward<RealIndexer>(sies), num,
                                  std::forward<LambdaIndexer>(lambdas));
   }
-  template <
-      typename Space, typename LambdaIndexer,
-      typename EnableIfSpace = std::enable_if_t<!variadic_utils::has_int_index_v<Space>>>
-  inline void MinInternalEnergyFromDensity(const Space &s, const Real *rhos, Real *sies,
-                                           Real * /*scratch*/, const int num,
-                                           LambdaIndexer &&lambdas,
-                                           Transform && = Transform()) const {
-    MinInternalEnergyFromDensity(s, rhos, sies, num,
-                                 std::forward<LambdaIndexer>(lambdas));
-  }
+template <
+    typename Space, typename LambdaIndexer,
+    typename EnableIfSpace =
+        std::enable_if_t<!variadic_utils::has_int_index_v<Space>>>
+inline void MinInternalEnergyFromDensity(
+    const Space &s, const Real *rhos, Real *sies,
+    Real * /*scratch*/, const int num, LambdaIndexer &&lambdas,
+    Transform &&transform = Transform()) const {
+  static auto const name = SG_MEMBER_FUNC_NAME();
+  static auto const cname = name.c_str();
+  const CRTP &copy = *(static_cast<CRTP const *>(this));
+
+  const Real x = transform.x.get();
+  const Real f = transform.f.get();
+
+  portableFor(
+      cname, s, 0, num, PORTABLE_LAMBDA(const int i) {
+        sies[i] = f * copy.MinInternalEnergyFromDensity(
+                          x * rhos[i], lambdas[i]);
+      });
+}
+
   template <typename RealIndexer, typename ConstRealIndexer, typename LambdaIndexer,
             typename EnableIfIndexed =
                 std::enable_if_t<variadic_utils::has_int_index_v<ConstRealIndexer>>>
@@ -499,10 +521,12 @@ class EosBase {
   inline void MinInternalEnergyFromDensity(const Real *rhos, Real *sies,
                                            Real * /*scratch*/, const int num,
                                            LambdaIndexer &&lambdas,
-                                           Transform && = Transform()) const {
+                                           Transform &&transform = Transform()) const {
     MinInternalEnergyFromDensity(PortsOfCall::Exec::Device(), rhos, sies, num,
-                                 std::forward<LambdaIndexer>(lambdas));
+                                 std::forward<LambdaIndexer>(lambdas),
+                                 std::forward<Transform>(transform));
   }
+
   ///
 
   SG_EOS_VEC_FOR(Entropy)

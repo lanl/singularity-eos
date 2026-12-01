@@ -26,6 +26,7 @@
 #include <singularity-eos/base/eos_error.hpp>
 #include <singularity-eos/eos/eos_base.hpp>
 #include <singularity-eos/eos/modifiers/modifier_vector_macros.hpp>
+#include <singularity-utils/indexable_types.hpp>
 
 namespace singularity {
 
@@ -250,31 +251,47 @@ class ScaledFreeEnergy : public EosBase<ScaledFreeEnergy<T>> {
   }
 
   // Vector implementations
-  SG_MODIFIER_FORWARD_2IN_1OUT(TemperatureFromDensityInternalEnergy,
+  SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(TemperatureFromDensityInternalEnergy,
+                               IndexableTypes::FreeEnergyScalingRatio,
                                transform.y.apply(inv_scale_);)
-  SG_MODIFIER_FORWARD_2IN_1OUT(PressureFromDensityTemperature, transform.f.apply(scale_);)
-  SG_MODIFIER_FORWARD_2IN_1OUT(PressureFromDensityInternalEnergy,
+  SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(PressureFromDensityTemperature, 
+                               IndexableTypes::FreeEnergyScalingRatio,
+                               transform.f.apply(scale_);)
+  SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(PressureFromDensityInternalEnergy,
+                               IndexableTypes::FreeEnergyScalingRatio,
                                transform.y.apply(inv_scale_);
                                transform.f.apply(scale_);)
-  SG_MODIFIER_FORWARD_1IN_1OUT(MinInternalEnergyFromDensity, transform.f.apply(scale_);)
-  SG_MODIFIER_FORWARD_2IN_1OUT(SpecificHeatFromDensityTemperature,
+  SG_MODIFIER_FORWARD_LOCAL_1IN_1OUT(MinInternalEnergyFromDensity, 
+                               IndexableTypes::FreeEnergyScalingRatio,
                                transform.f.apply(scale_);)
-  SG_MODIFIER_FORWARD_2IN_1OUT(SpecificHeatFromDensityInternalEnergy,
+  SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(SpecificHeatFromDensityTemperature,
+                               IndexableTypes::FreeEnergyScalingRatio,
+                               transform.f.apply(scale_);)
+  SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(SpecificHeatFromDensityInternalEnergy,
+                               IndexableTypes::FreeEnergyScalingRatio,
                                transform.y.apply(inv_scale_);
                                transform.f.apply(scale_);)
-  SG_MODIFIER_FORWARD_2IN_1OUT(BulkModulusFromDensityTemperature,
+  SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(BulkModulusFromDensityTemperature,
+                               IndexableTypes::FreeEnergyScalingRatio,
                                transform.f.apply(scale_);)
-  SG_MODIFIER_FORWARD_2IN_1OUT(BulkModulusFromDensityInternalEnergy,
+  SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(BulkModulusFromDensityInternalEnergy,
+                               IndexableTypes::FreeEnergyScalingRatio,
                                transform.y.apply(inv_scale_);
                                transform.f.apply(scale_);)
-  SG_MODIFIER_FORWARD_2IN_1OUT(GruneisenParamFromDensityTemperature,
+  SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(GruneisenParamFromDensityTemperature,
+                               IndexableTypes::FreeEnergyScalingRatio,
                                transform.x.apply(1.);)
-  SG_MODIFIER_FORWARD_2IN_1OUT(GruneisenParamFromDensityInternalEnergy,
+  SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(GruneisenParamFromDensityInternalEnergy,
+                               IndexableTypes::FreeEnergyScalingRatio,
                                transform.y.apply(inv_scale_);)
-  SG_MODIFIER_FORWARD_2IN_1OUT(InternalEnergyFromDensityTemperature,
+  SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(InternalEnergyFromDensityTemperature,
+                               IndexableTypes::FreeEnergyScalingRatio,
                                transform.f.apply(scale_);)
-  SG_MODIFIER_FORWARD_2IN_1OUT(EntropyFromDensityTemperature, transform.f.apply(scale_);)
-  SG_MODIFIER_FORWARD_2IN_1OUT(EntropyFromDensityInternalEnergy,
+  SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(EntropyFromDensityTemperature, 
+                               IndexableTypes::FreeEnergyScalingRatio,
+                               transform.f.apply(scale_);)
+  SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(EntropyFromDensityInternalEnergy,
+                               IndexableTypes::FreeEnergyScalingRatio,
                                transform.y.apply(inv_scale_);
                                transform.f.apply(scale_);)
 
