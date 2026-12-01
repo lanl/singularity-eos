@@ -104,8 +104,8 @@ this scaling to the definition of the Helmholtz free energy yields
 
 .. math::
 
-  F_\mathrm{eos} = e_\mathrm{eos} - TS_\mathrm{eos} = \frac{1}{R} F_\mathrm{in}
-    = \frac{1}{R}e_\mathrm{in} - T\left(\frac{1}{R}S_\mathrm{in}\right),
+  F_\mathrm{eos} = e_\mathrm{eos} - TS_\mathrm{eos} = \frac{1}{s} F_\mathrm{in}
+    = \frac{1}{s}e_\mathrm{in} - T\left(\frac{1}{s}S_\mathrm{in}\right),
 
 where the implication is that this inverse the scaling ratio should also be
 applied to energy. The inverse scaling ratio must be applied to the entropy
@@ -139,8 +139,8 @@ Local Scaling Ratios
 ^^^^^^^^^^^^^^^^^^^^
 
 The scaling ratio supplied to the ``ScaledEOS`` constructor is used by
-default. Scalar EOS evaluations may override it by providing a local ratio
-through the ``lambda`` argument using the named index
+default. Scalar and vector EOS evaluations may override it by providing a
+local ratio through the ``lambda`` argument using the named index
 ``IndexableTypes::DensityScalingRatio``.
 
 For example:
@@ -195,11 +195,11 @@ derivatives do not include derivatives of that function.
 
 .. warning::
 
-   Local scaling ratios are currently supported by scalar evaluations.
-   The optimized vector forwarding path uses the constructor ratio and does
-   not apply a per-point ``DensityScalingRatio``. Applications requiring
-   local scaling should use scalar EOS calls for each point, for example
-   inside their own Kokkos parallel loop.
+   Vector evaluations with local scaling ratios may use a pointwise scalar
+   fallback instead of an optimized vector implementation. In particular,
+   local scaling with the EOSPAC vector interface has not yet been
+   established as a supported path. EOSPAC scalar calls are not supported
+   on CUDA/HIP devices, and host parallel execution requires care.
 
 The Free-Energy Amplitude Scaling EOS
 -------------------------------------
@@ -248,10 +248,12 @@ model is evaluated at the inverse-scaled energy:
    P_\mathrm{scaled}(\rho, e) &= a P\left(\rho, e/a\right).
    \end{aligned}
 
-Thus, unlike ``ScaledEOS``, free-energy amplitude scaling does not change the
-density coordinate of the underlying EOS. For an ideal gas, ``ScaledEOS``
-leaves pressure unchanged, while ``ScaledFreeEnergy`` multiplies it
-by :math:`a`.
+Thus, unlike ``ScaledEOS``, free-energy amplitude scaling does not change
+the density coordinate of the underlying EOS. For an ideal gas evaluated
+at fixed density and temperature, ``ScaledEOS`` multiplies pressure by
+:math:`s`, while ``ScaledFreeEnergy`` multiplies it by :math:`a`. At
+fixed density and specific internal energy, ideal-gas pressure is unchanged
+by either modifier.
 
 The constructor for ``ScaledFreeEnergy`` takes the underlying model
 and the amplitude. For example, an amplitude-scaled ideal gas might be
@@ -751,9 +753,13 @@ section<using-eos>`) are transformed to match:
 
 * ``UnitSystem`` divides both bounds by the energy unit.
 * ``ShiftedEOS`` adds the shift to both bounds.
-* ``ScaledEOS`` multiplies both bounds by the scale factor. Since the
-  scale factor is required to be positive, this preserves their ordering.
-* ``ScaledFreeEnergy`` multiplies both bounds by the amplitude factor.
+* ``ScaledEOS`` multiplies both bounds by the constructor scale factor.
+  Since the factor is required to be positive, this preserves their ordering.
+  ``ScaledEOS`` does not accept ``lambda``. It therefore does not incorporate 
+  local scaling factors.
+* ``ScaledFreeEnergy`` multiplies both bounds by the constructor amplitude.
+  Like ``ScaledEOS`, ``ScaledFreeEnergy`` does not accept ``lambda`` in evaluation
+  of bounds and therefore does not incorporate local free energy scaling.
 * ``RelativisticEOS`` and ``BilinearRampEOS`` leave energy alone, so the
   bounds pass through unchanged.
 * ``FlooredEnergy`` clamps energy to the per-density cold curve, which
