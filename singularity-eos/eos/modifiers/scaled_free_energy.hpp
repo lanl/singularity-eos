@@ -252,48 +252,48 @@ class ScaledFreeEnergy : public EosBase<ScaledFreeEnergy<T>> {
 
   // Vector implementations
   SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(TemperatureFromDensityInternalEnergy,
-                               IndexableTypes::FreeEnergyScalingRatio,
-                               transform.y.apply(inv_scale_);)
-  SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(PressureFromDensityTemperature, 
-                               IndexableTypes::FreeEnergyScalingRatio,
-                               transform.f.apply(scale_);)
+                                     IndexableTypes::FreeEnergyScalingRatio,
+                                     transform.y.apply(inv_scale_);)
+  SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(PressureFromDensityTemperature,
+                                     IndexableTypes::FreeEnergyScalingRatio,
+                                     transform.f.apply(scale_);)
   SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(PressureFromDensityInternalEnergy,
-                               IndexableTypes::FreeEnergyScalingRatio,
-                               transform.y.apply(inv_scale_);
-                               transform.f.apply(scale_);)
-  SG_MODIFIER_FORWARD_LOCAL_1IN_1OUT(MinInternalEnergyFromDensity, 
-                               IndexableTypes::FreeEnergyScalingRatio,
-                               transform.f.apply(scale_);)
+                                     IndexableTypes::FreeEnergyScalingRatio,
+                                     transform.y.apply(inv_scale_);
+                                     transform.f.apply(scale_);)
+  SG_MODIFIER_FORWARD_LOCAL_1IN_1OUT(MinInternalEnergyFromDensity,
+                                     IndexableTypes::FreeEnergyScalingRatio,
+                                     transform.f.apply(scale_);)
   SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(SpecificHeatFromDensityTemperature,
-                               IndexableTypes::FreeEnergyScalingRatio,
-                               transform.f.apply(scale_);)
+                                     IndexableTypes::FreeEnergyScalingRatio,
+                                     transform.f.apply(scale_);)
   SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(SpecificHeatFromDensityInternalEnergy,
-                               IndexableTypes::FreeEnergyScalingRatio,
-                               transform.y.apply(inv_scale_);
-                               transform.f.apply(scale_);)
+                                     IndexableTypes::FreeEnergyScalingRatio,
+                                     transform.y.apply(inv_scale_);
+                                     transform.f.apply(scale_);)
   SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(BulkModulusFromDensityTemperature,
-                               IndexableTypes::FreeEnergyScalingRatio,
-                               transform.f.apply(scale_);)
+                                     IndexableTypes::FreeEnergyScalingRatio,
+                                     transform.f.apply(scale_);)
   SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(BulkModulusFromDensityInternalEnergy,
-                               IndexableTypes::FreeEnergyScalingRatio,
-                               transform.y.apply(inv_scale_);
-                               transform.f.apply(scale_);)
+                                     IndexableTypes::FreeEnergyScalingRatio,
+                                     transform.y.apply(inv_scale_);
+                                     transform.f.apply(scale_);)
   SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(GruneisenParamFromDensityTemperature,
-                               IndexableTypes::FreeEnergyScalingRatio,
-                               transform.x.apply(1.);)
+                                     IndexableTypes::FreeEnergyScalingRatio,
+                                     transform.x.apply(1.);)
   SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(GruneisenParamFromDensityInternalEnergy,
-                               IndexableTypes::FreeEnergyScalingRatio,
-                               transform.y.apply(inv_scale_);)
+                                     IndexableTypes::FreeEnergyScalingRatio,
+                                     transform.y.apply(inv_scale_);)
   SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(InternalEnergyFromDensityTemperature,
-                               IndexableTypes::FreeEnergyScalingRatio,
-                               transform.f.apply(scale_);)
-  SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(EntropyFromDensityTemperature, 
-                               IndexableTypes::FreeEnergyScalingRatio,
-                               transform.f.apply(scale_);)
+                                     IndexableTypes::FreeEnergyScalingRatio,
+                                     transform.f.apply(scale_);)
+  SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(EntropyFromDensityTemperature,
+                                     IndexableTypes::FreeEnergyScalingRatio,
+                                     transform.f.apply(scale_);)
   SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(EntropyFromDensityInternalEnergy,
-                               IndexableTypes::FreeEnergyScalingRatio,
-                               transform.y.apply(inv_scale_);
-                               transform.f.apply(scale_);)
+                                     IndexableTypes::FreeEnergyScalingRatio,
+                                     transform.y.apply(inv_scale_);
+                                     transform.f.apply(scale_);)
 
   constexpr static inline int nlambda() noexcept { return T::nlambda(); }
 

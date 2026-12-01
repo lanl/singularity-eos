@@ -243,55 +243,56 @@ class ScaledEOS : public EosBase<ScaledEOS<T>> {
 
   // vector implementations
   SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(TemperatureFromDensityInternalEnergy,
-                               IndexableTypes::DensityScalingRatio,
-                               transform.x.apply(scale_);
-                               transform.y.apply(inv_scale_);)
+                                     IndexableTypes::DensityScalingRatio,
+                                     transform.x.apply(scale_);
+                                     transform.y.apply(inv_scale_);)
   SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(PressureFromDensityTemperature,
                                      IndexableTypes::DensityScalingRatio,
                                      transform.x.apply(scale_);)
   SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(PressureFromDensityInternalEnergy,
-                               IndexableTypes::DensityScalingRatio,
-                               transform.x.apply(scale_);
-                               transform.y.apply(inv_scale_);)
-  SG_MODIFIER_FORWARD_LOCAL_1IN_1OUT(MinInternalEnergyFromDensity, 
-                               IndexableTypes::DensityScalingRatio,
-                               transform.x.apply(scale_);
-                               transform.f.apply(scale_);)
+                                     IndexableTypes::DensityScalingRatio,
+                                     transform.x.apply(scale_);
+                                     transform.y.apply(inv_scale_);)
+  SG_MODIFIER_FORWARD_LOCAL_1IN_1OUT(MinInternalEnergyFromDensity,
+                                     IndexableTypes::DensityScalingRatio,
+                                     transform.x.apply(scale_);
+                                     transform.f.apply(scale_);)
   SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(SpecificHeatFromDensityTemperature,
-                               IndexableTypes::DensityScalingRatio,
-                               transform.x.apply(scale_);
-                               transform.f.apply(scale_);)
+                                     IndexableTypes::DensityScalingRatio,
+                                     transform.x.apply(scale_);
+                                     transform.f.apply(scale_);)
   SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(SpecificHeatFromDensityInternalEnergy,
-                               IndexableTypes::DensityScalingRatio,
-                               transform.x.apply(scale_);
-                               transform.y.apply(inv_scale_); transform.f.apply(scale_);)
+                                     IndexableTypes::DensityScalingRatio,
+                                     transform.x.apply(scale_);
+                                     transform.y.apply(inv_scale_);
+                                     transform.f.apply(scale_);)
   SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(BulkModulusFromDensityTemperature,
-                               IndexableTypes::DensityScalingRatio,
-                               transform.x.apply(scale_);)
+                                     IndexableTypes::DensityScalingRatio,
+                                     transform.x.apply(scale_);)
   SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(BulkModulusFromDensityInternalEnergy,
-                               IndexableTypes::DensityScalingRatio,
-                               transform.x.apply(scale_);
-                               transform.y.apply(inv_scale_);)
+                                     IndexableTypes::DensityScalingRatio,
+                                     transform.x.apply(scale_);
+                                     transform.y.apply(inv_scale_);)
   SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(GruneisenParamFromDensityTemperature,
-                               IndexableTypes::DensityScalingRatio,
-                               transform.x.apply(scale_);)
+                                     IndexableTypes::DensityScalingRatio,
+                                     transform.x.apply(scale_);)
   SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(GruneisenParamFromDensityInternalEnergy,
-                               IndexableTypes::DensityScalingRatio,
-                               transform.x.apply(scale_);
-                               transform.y.apply(inv_scale_);)
+                                     IndexableTypes::DensityScalingRatio,
+                                     transform.x.apply(scale_);
+                                     transform.y.apply(inv_scale_);)
   SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(InternalEnergyFromDensityTemperature,
-                               IndexableTypes::DensityScalingRatio,
-                               transform.x.apply(scale_);
-                               transform.f.apply(scale_);)
-  SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(EntropyFromDensityTemperature, 
-                               IndexableTypes::DensityScalingRatio,
-                               transform.x.apply(scale_);
-                               transform.f.apply(scale_);)
+                                     IndexableTypes::DensityScalingRatio,
+                                     transform.x.apply(scale_);
+                                     transform.f.apply(scale_);)
+  SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(EntropyFromDensityTemperature,
+                                     IndexableTypes::DensityScalingRatio,
+                                     transform.x.apply(scale_);
+                                     transform.f.apply(scale_);)
   SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(EntropyFromDensityInternalEnergy,
-                               IndexableTypes::DensityScalingRatio,
-                               transform.x.apply(scale_);
-                               transform.y.apply(inv_scale_); 
-                               transform.f.apply(scale_);)
+                                     IndexableTypes::DensityScalingRatio,
+                                     transform.x.apply(scale_);
+                                     transform.y.apply(inv_scale_);
+                                     transform.f.apply(scale_);)
 
   constexpr static inline int nlambda() noexcept { return T::nlambda(); }
   template <typename Indexable>

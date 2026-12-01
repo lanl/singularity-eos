@@ -15,15 +15,15 @@
 // This file was created in part with generative AI
 
 #include <array>
-#include <vector>
 #include <utility>
+#include <vector>
 
 #include <ports-of-call/portability.hpp>
 #include <ports-of-call/portable_arrays.hpp>
 #include <ports-of-call/portable_errors.hpp>
 #include <singularity-eos/eos/eos.hpp>
-#include <singularity-utils/indexable_types.hpp>
 #include <singularity-eos/eos/modifiers/scaled_free_energy.hpp>
+#include <singularity-utils/indexable_types.hpp>
 
 #ifndef CATCH_CONFIG_FAST_COMPILE
 #define CATCH_CONFIG_FAST_COMPILE
@@ -472,7 +472,6 @@ SCENARIO("Vector EOS host execution space", "[VectorEOS][IdealGas][HostExec]") {
   }
 }
 
-
 namespace {
 
 template <typename ScaleIndex, typename EosType>
@@ -508,37 +507,31 @@ void CheckLocalScaleVectorApi(const EosType &eos) {
   singularity::NullIndexer no_lambdas{};
 
   // Generic vector path.
-  eos.PressureFromDensityTemperature(
-      PortsOfCall::Exec::Host(),
-      density.data(), temperature.data(), pressure_no_scratch.data(),
-      num, lambdas);
+  eos.PressureFromDensityTemperature(PortsOfCall::Exec::Host(), density.data(),
+                                     temperature.data(), pressure_no_scratch.data(), num,
+                                     lambdas);
 
   // Scratch-taking vector paths.
-  eos.PressureFromDensityTemperature(
-      PortsOfCall::Exec::Host(),
-      density.data(), temperature.data(), pressure_with_scratch.data(),
-      scratch.data(), num, lambdas);
+  eos.PressureFromDensityTemperature(PortsOfCall::Exec::Host(), density.data(),
+                                     temperature.data(), pressure_with_scratch.data(),
+                                     scratch.data(), num, lambdas);
 
-  eos.InternalEnergyFromDensityTemperature(
-      PortsOfCall::Exec::Host(),
-      density.data(), temperature.data(), energy_with_scratch.data(),
-      scratch.data(), num, lambdas);
+  eos.InternalEnergyFromDensityTemperature(PortsOfCall::Exec::Host(), density.data(),
+                                           temperature.data(), energy_with_scratch.data(),
+                                           scratch.data(), num, lambdas);
 
-  eos.TemperatureFromDensityInternalEnergy(
-      PortsOfCall::Exec::Host(),
-      density.data(), energy.data(), temperature_with_scratch.data(),
-      scratch.data(), num, lambdas);
+  eos.TemperatureFromDensityInternalEnergy(PortsOfCall::Exec::Host(), density.data(),
+                                           energy.data(), temperature_with_scratch.data(),
+                                           scratch.data(), num, lambdas);
 
-  eos.SpecificHeatFromDensityTemperature(
-      PortsOfCall::Exec::Host(),
-      density.data(), temperature.data(), cv_with_scratch.data(),
-      scratch.data(), num, lambdas);
+  eos.SpecificHeatFromDensityTemperature(PortsOfCall::Exec::Host(), density.data(),
+                                         temperature.data(), cv_with_scratch.data(),
+                                         scratch.data(), num, lambdas);
 
   // With no named local ratio, use the constructor ratio.
-  eos.PressureFromDensityTemperature(
-      PortsOfCall::Exec::Host(),
-      density.data(), temperature.data(), pressure_fixed_scale.data(),
-      scratch.data(), num, no_lambdas);
+  eos.PressureFromDensityTemperature(PortsOfCall::Exec::Host(), density.data(),
+                                     temperature.data(), pressure_fixed_scale.data(),
+                                     scratch.data(), num, no_lambdas);
 
 #ifdef PORTABILITY_STRATEGY_KOKKOS
   Kokkos::fence();
@@ -549,31 +542,25 @@ void CheckLocalScaleVectorApi(const EosType &eos) {
 
     INFO("point = " << i << ", local scale = " << local_scale[i]);
 
-    CHECK(pressure_no_scratch[i] ==
-          Catch::Approx(local_scale[i] * base_pressure));
+    CHECK(pressure_no_scratch[i] == Catch::Approx(local_scale[i] * base_pressure));
 
-    CHECK(pressure_with_scratch[i] ==
-          Catch::Approx(local_scale[i] * base_pressure));
+    CHECK(pressure_with_scratch[i] == Catch::Approx(local_scale[i] * base_pressure));
 
-    CHECK(energy_with_scratch[i] ==
-          Catch::Approx(local_scale[i] * Cv * temperature[i]));
+    CHECK(energy_with_scratch[i] == Catch::Approx(local_scale[i] * Cv * temperature[i]));
 
     CHECK(temperature_with_scratch[i] ==
           Catch::Approx(energy[i] / (local_scale[i] * Cv)));
 
-    CHECK(cv_with_scratch[i] ==
-          Catch::Approx(local_scale[i] * Cv));
+    CHECK(cv_with_scratch[i] == Catch::Approx(local_scale[i] * Cv));
 
-    CHECK(pressure_fixed_scale[i] ==
-          Catch::Approx(constructor_scale * base_pressure));
+    CHECK(pressure_fixed_scale[i] == Catch::Approx(constructor_scale * base_pressure));
   }
 }
 
 template <typename EosType, typename LambdaIndexer>
-void CheckNestedScalingVectorApi(
-    const EosType &eos, LambdaIndexer &lambdas,
-    const std::array<Real, 3> &density_scale,
-    const std::array<Real, 3> &free_energy_scale) {
+void CheckNestedScalingVectorApi(const EosType &eos, LambdaIndexer &lambdas,
+                                 const std::array<Real, 3> &density_scale,
+                                 const std::array<Real, 3> &free_energy_scale) {
   constexpr Real Cv = 5.0;
   constexpr Real gm1 = 0.4;
   constexpr int num = 3;
@@ -585,15 +572,13 @@ void CheckNestedScalingVectorApi(
   std::array<Real, num> energy{};
   std::array<Real, num> scratch{};
 
-  eos.PressureFromDensityTemperature(
-      PortsOfCall::Exec::Host(),
-      density.data(), temperature.data(), pressure.data(),
-      scratch.data(), num, lambdas);
+  eos.PressureFromDensityTemperature(PortsOfCall::Exec::Host(), density.data(),
+                                     temperature.data(), pressure.data(), scratch.data(),
+                                     num, lambdas);
 
-  eos.InternalEnergyFromDensityTemperature(
-      PortsOfCall::Exec::Host(),
-      density.data(), temperature.data(), energy.data(),
-      scratch.data(), num, lambdas);
+  eos.InternalEnergyFromDensityTemperature(PortsOfCall::Exec::Host(), density.data(),
+                                           temperature.data(), energy.data(),
+                                           scratch.data(), num, lambdas);
 
 #ifdef PORTABILITY_STRATEGY_KOKKOS
   Kokkos::fence();
@@ -602,16 +587,13 @@ void CheckNestedScalingVectorApi(
   for (int i = 0; i < num; ++i) {
     const Real combined_scale = density_scale[i] * free_energy_scale[i];
 
-    INFO("point = " << i
-         << ", density scale = " << density_scale[i]
-         << ", free-energy scale = " << free_energy_scale[i]);
+    INFO("point = " << i << ", density scale = " << density_scale[i]
+                    << ", free-energy scale = " << free_energy_scale[i]);
 
     CHECK(pressure[i] ==
-          Catch::Approx(combined_scale * gm1 * density[i] * Cv *
-                        temperature[i]));
+          Catch::Approx(combined_scale * gm1 * density[i] * Cv * temperature[i]));
 
-    CHECK(energy[i] ==
-          Catch::Approx(combined_scale * Cv * temperature[i]));
+    CHECK(energy[i] == Catch::Approx(combined_scale * Cv * temperature[i]));
   }
 }
 
@@ -661,8 +643,8 @@ SCENARIO("Vector EOS with local free-energy scaling",
 
     WHEN("Vector calls use different local scales") {
       THEN("Each point uses its local scale") {
-        CheckLocalScaleVectorApi<
-            singularity::IndexableTypes::FreeEnergyScalingRatio>(eos);
+        CheckLocalScaleVectorApi<singularity::IndexableTypes::FreeEnergyScalingRatio>(
+            eos);
       }
     }
   }
@@ -672,8 +654,8 @@ SCENARIO("Vector EOS with local free-energy scaling",
 
     WHEN("Vector calls use different local scales") {
       THEN("Each point uses its local scale") {
-        CheckLocalScaleVectorApi<
-            singularity::IndexableTypes::FreeEnergyScalingRatio>(eos);
+        CheckLocalScaleVectorApi<singularity::IndexableTypes::FreeEnergyScalingRatio>(
+            eos);
       }
     }
   }
@@ -691,10 +673,8 @@ SCENARIO("Vector EOS with nested local scaling",
   using DensityScale = singularity::IndexableTypes::DensityScalingRatio;
   using FreeEnergyScale = singularity::IndexableTypes::FreeEnergyScalingRatio;
 
-  using DensityLambda =
-      singularity::IndexerUtils::VariadicIndexer<DensityScale>;
-  using FreeEnergyLambda =
-      singularity::IndexerUtils::VariadicIndexer<FreeEnergyScale>;
+  using DensityLambda = singularity::IndexerUtils::VariadicIndexer<DensityScale>;
+  using FreeEnergyLambda = singularity::IndexerUtils::VariadicIndexer<FreeEnergyScale>;
   using BothLambda =
       singularity::IndexerUtils::VariadicIndexer<DensityScale, FreeEnergyScale>;
 
@@ -705,11 +685,10 @@ SCENARIO("Vector EOS with nested local scaling",
   const std::array<Real, num> local_density{0.5, 1.0, 4.0};
   const std::array<Real, num> local_free_energy{0.75, 2.0, 5.0};
 
-  const std::array<Real, num> fixed_density{
-      default_density_scale, default_density_scale, default_density_scale};
+  const std::array<Real, num> fixed_density{default_density_scale, default_density_scale,
+                                            default_density_scale};
   const std::array<Real, num> fixed_free_energy{
-      default_free_energy_scale, default_free_energy_scale,
-      default_free_energy_scale};
+      default_free_energy_scale, default_free_energy_scale, default_free_energy_scale};
 
   DensityScaledGas density_eos(IdealGas(gm1, Cv), default_density_scale);
   NestedGas nested_eos(std::move(density_eos), default_free_energy_scale);
@@ -723,8 +702,8 @@ SCENARIO("Vector EOS with nested local scaling",
       }
 
       THEN("The outer fixed amplitude and local density scale both apply") {
-        CheckNestedScalingVectorApi(
-            nested_eos, lambdas, local_density, fixed_free_energy);
+        CheckNestedScalingVectorApi(nested_eos, lambdas, local_density,
+                                    fixed_free_energy);
       }
     }
 
@@ -736,8 +715,8 @@ SCENARIO("Vector EOS with nested local scaling",
       }
 
       THEN("The inner fixed scale and local amplitude both apply") {
-        CheckNestedScalingVectorApi(
-            nested_eos, lambdas, fixed_density, local_free_energy);
+        CheckNestedScalingVectorApi(nested_eos, lambdas, fixed_density,
+                                    local_free_energy);
       }
     }
 
@@ -750,8 +729,8 @@ SCENARIO("Vector EOS with nested local scaling",
       }
 
       THEN("Each point uses both local scales") {
-        CheckNestedScalingVectorApi(
-            nested_eos, lambdas, local_density, local_free_energy);
+        CheckNestedScalingVectorApi(nested_eos, lambdas, local_density,
+                                    local_free_energy);
       }
     }
   }
@@ -768,10 +747,8 @@ SCENARIO("Vector EOS with nested local scaling",
       }
 
       THEN("Each point uses both local scales") {
-        CheckNestedScalingVectorApi(
-            eos, lambdas, local_density, local_free_energy);
+        CheckNestedScalingVectorApi(eos, lambdas, local_density, local_free_energy);
       }
     }
   }
 }
-

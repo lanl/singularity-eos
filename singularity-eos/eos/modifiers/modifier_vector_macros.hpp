@@ -43,25 +43,22 @@
          std::forward<LambdaIndexer>(lambdas), std::forward<Transform>(transform));      \
   }
 
-#define SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(NAME, LOCAL_INDEX, PREPARE)                  \
+#define SG_MODIFIER_FORWARD_LOCAL_2IN_1OUT(NAME, LOCAL_INDEX, PREPARE)                   \
   template <typename Space, typename LambdaIndexer,                                      \
             typename EnableIfSpace =                                                     \
                 std::enable_if_t<!variadic_utils::has_int_index_v<Space>>>               \
   inline void NAME(const Space &s, const Real *in1, const Real *in2, Real *out,          \
                    Real *scratch, const int num, LambdaIndexer &&lambdas,                \
                    Transform &&transform = Transform()) const {                          \
-    using PointLambda =                                                                  \
-        std::decay_t<decltype(std::declval<LambdaIndexer &>()[0])>;                      \
+    using PointLambda = std::decay_t<decltype(std::declval<LambdaIndexer &>()[0])>;      \
     if constexpr (variadic_utils::is_indexable_v<PointLambda, LOCAL_INDEX>) {            \
       using ThisEOS = std::decay_t<decltype(*this)>;                                     \
       const auto &base = static_cast<const EosBase<ThisEOS> &>(*this);                   \
-      base.NAME(s, in1, in2, out, scratch, num,                                          \
-                std::forward<LambdaIndexer>(lambdas),                                    \
+      base.NAME(s, in1, in2, out, scratch, num, std::forward<LambdaIndexer>(lambdas),    \
                 std::forward<Transform>(transform));                                     \
     } else {                                                                             \
       PREPARE                                                                            \
-      t_.NAME(s, in1, in2, out, scratch, num,                                           \
-              std::forward<LambdaIndexer>(lambdas),                                      \
+      t_.NAME(s, in1, in2, out, scratch, num, std::forward<LambdaIndexer>(lambdas),      \
               std::forward<Transform>(transform));                                       \
     }                                                                                    \
   }                                                                                      \
@@ -74,18 +71,15 @@
   inline void NAME(const Space &s, const Real *in1, Real *out, Real *scratch,            \
                    const int num, LambdaIndexer &&lambdas,                               \
                    Transform &&transform = Transform()) const {                          \
-    using PointLambda =                                                                  \
-        std::decay_t<decltype(std::declval<LambdaIndexer &>()[0])>;                      \
+    using PointLambda = std::decay_t<decltype(std::declval<LambdaIndexer &>()[0])>;      \
     if constexpr (variadic_utils::is_indexable_v<PointLambda, LOCAL_INDEX>) {            \
       using ThisEOS = std::decay_t<decltype(*this)>;                                     \
       const auto &base = static_cast<const EosBase<ThisEOS> &>(*this);                   \
-      base.NAME(s, in1, out, scratch, num,                                                \
-                std::forward<LambdaIndexer>(lambdas),                                    \
+      base.NAME(s, in1, out, scratch, num, std::forward<LambdaIndexer>(lambdas),         \
                 std::forward<Transform>(transform));                                     \
     } else {                                                                             \
       PREPARE                                                                            \
-      t_.NAME(s, in1, out, scratch, num,                                                 \
-              std::forward<LambdaIndexer>(lambdas),                                      \
+      t_.NAME(s, in1, out, scratch, num, std::forward<LambdaIndexer>(lambdas),           \
               std::forward<Transform>(transform));                                       \
     }                                                                                    \
   }                                                                                      \
