@@ -130,6 +130,40 @@ SCENARIO("Davis reactants EOS basic calls", "[DavisReactants]") {
       }
     }
 
+        WHEN("The EOS is in compression") {
+      THEN("The bulk modulus reproduces the pressure derivative") {
+        int nwrong = 0;
+        portableReduce(
+            "Compare compressed bulk modulus to pressure derivative", 0, N,
+            PORTABLE_LAMBDA(const int i, int &nw) {
+              constexpr Real h = 1e-6;
+              const Real rho = 2.0 * rho0;
+              const Real sie = e0 + (-N / 2 + i) * 4.115e-8;
+
+              const Real gamma =
+                  eos.GruneisenParamFromDensityInternalEnergy(rho, sie);
+              const Real bmod =
+                  eos.BulkModulusFromDensityInternalEnergy(rho, sie);
+              const Real press =
+                  eos.PressureFromDensityInternalEnergy(rho, sie);
+
+              // B_S = rho (dP/drho)_e + Gamma P
+              const Real dpdr = (bmod - gamma * press) / rho;
+
+              const Real rplus = rho * (1.0 + h);
+              const Real rminus = rho * (1.0 - h);
+              const Real dpdr_fd =
+                  (eos.PressureFromDensityInternalEnergy(rplus, sie) -
+                   eos.PressureFromDensityInternalEnergy(rminus, sie)) /
+                  (2.0 * h * rho);
+
+              nw += !(isClose(dpdr / dpdr_fd, 1.0, 1e-4));
+            },
+            nwrong);
+        REQUIRE(nwrong == 0);
+      }
+    }
+
     WHEN("Internal energy is computed from density and pressure") {
       THEN("It inverts the pressure lookup over a range of states") {
         int nwrong = 0;
