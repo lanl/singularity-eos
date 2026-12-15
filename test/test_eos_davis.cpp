@@ -83,6 +83,31 @@ SCENARIO("Davis reactants EOS basic calls", "[DavisReactants]") {
             nwrong);
         REQUIRE(nwrong == 0);
       }
+      THEN("The bulk modulus reproduces the pressure derivative") {
+        int nwrong = 0;
+        portableReduce(
+            "Compare compressed bulk modulus to pressure derivative", 0, N,
+            PORTABLE_LAMBDA(const int i, int &nw) {
+              constexpr Real h = 1e-6;
+              const Real rho = 2.0 * rho0;
+              const Real sie = e0;
+
+              const Real gamma = eos.GruneisenParamFromDensityInternalEnergy(rho, sie);
+              const Real bmod = eos.BulkModulusFromDensityInternalEnergy(rho, sie);
+              const Real press = eos.PressureFromDensityInternalEnergy(rho, sie);
+
+              const Real dpdr = (bmod - gamma * press) / rho;
+
+              const Real dpdr_fd =
+                  (eos.PressureFromDensityInternalEnergy(rho * (1.0 + h), sie) -
+                   eos.PressureFromDensityInternalEnergy(rho * (1.0 - h), sie)) /
+                  (2.0 * h * rho);
+
+              nw += !(isClose(dpdr / dpdr_fd, 1.0, 1e-4));
+            },
+            nwrong);
+        REQUIRE(nwrong == 0);
+      }
     }
 
     WHEN("The EOS is in extreme expansion") {
