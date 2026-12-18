@@ -3,6 +3,7 @@
 ## Current develop
 
 ### Added (new features/APIs/variables/...)
+- [[PR672]](https://github.com/lanl/singularity-eos/pull/672) Add the ability to use local scaling ratios in `ScaledEOS` and `ScaledFreeEnergy`.
 - [[PR673]](https://github.com/lanl/singularity-eos/pull/673) Fix an error in the Davis Reactants BulkModulusFromDensithInternalEnergy function.
 - [[PR670]](https://github.com/lanl/singularity-eos/pull/670) Add `ScaledFreeEnergy` which is a modifier that scales the eos.  This scaling is described by a scale factor applied to the helmholtz free energy.
 - [[PR668]](https://github.com/lanl/singularity-eos/pull/668) Add analytic `InternalEnergyFromDensityPressure` methods to Davis Reactants, Davis Products, MGUsup, and powerMG overriding the iterative solve previously used.
