@@ -32,6 +32,7 @@
 #include <singularity-eos/eos/eos_base.hpp>
 #include <singularity-eos/eos/modifiers/modifier_vector_macros.hpp>
 #include <singularity-utils/indexable_types.hpp>
+#include <singularity-utils/variadic_utils.hpp>
 
 namespace singularity {
 
@@ -357,23 +358,19 @@ class ScaledEOS : public EosBase<ScaledEOS<T>> {
   template <typename Indexer_t>
   PORTABLE_FORCEINLINE_FUNCTION ScaleFactors
   GetScaleFactors(const Indexer_t &lambda) const {
-    Real local_scale = scale_;
-
-    // Checks for the named index and apply it if it exists.
-    if (singularity::IndexerUtils::SafeGet<IndexableTypes::DensityScalingRatio>(
-            lambda, local_scale)) {
+    using Index = IndexableTypes::DensityScalingRatio;
+    if constexpr (variadic_utils::is_indexable_v<Indexer_t, Index>) {
+      const Real local_scale = lambda[Index{}];
       PORTABLE_ALWAYS_REQUIRE(local_scale > 0.0,
                               "Local density scaling ratio must be positive.");
-
       const Real local_inv_scale = 1.0 / local_scale;
-
+      // Catches an infinite local_scale, which passes the check above
       PORTABLE_ALWAYS_REQUIRE(local_inv_scale > 0.0,
                               "Inverse local density scaling ratio must be positive.");
-
       return {local_scale, local_inv_scale};
+    } else {
+      return {scale_, inv_scale_};
     }
-
-    return {scale_, inv_scale_};
   }
 
   T t_;
